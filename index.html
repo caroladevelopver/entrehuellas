@@ -306,7 +306,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
       <div class="max-w-3xl">
         <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-ochre-base/20 border border-ochre-light/40 backdrop-blur-sm text-xs uppercase tracking-[0.2em] text-ochre-light font-semibold mb-5">
-          <span>✦ Mercurio Retrox · Arte de Karina Díaz</span>
+          <span>✦ Mercurio Retrox · Karina Díaz</span>
           <span class="opacity-50">•</span>
           <span>36 Láminas</span>
         </div>
@@ -560,15 +560,36 @@
        LÓGICA DE DATOS (36 CARTAS LENORMAND COMPLETAS) E INTERACTIVIDAD
        ========================================================================== -->
   <script>
+    function handleArtFallback(imgEl, cardId, cardNum, svgEncoded) {
+      const variants = [
+        `./${cardId}.JPG`,
+        `./${cardId}.jpeg`,
+        `./${cardId}.png`,
+        `./${cardNum}.jpg`,
+        `./${cardNum}.JPG`,
+        `./${cardNum}.png`
+      ];
+      const attempt = Number(imgEl.dataset.attempt || "0");
+      if (attempt < variants.length) {
+        imgEl.dataset.attempt = String(attempt + 1);
+        imgEl.src = variants[attempt];
+        return;
+      }
+      const isPanel = imgEl.dataset.isPanel === "1";
+      imgEl.parentElement.outerHTML = `<div class="${isPanel ? 'p-2.5' : ''} w-full h-full flex items-center justify-center">${decodeURIComponent(svgEncoded)}</div>`;
+    }
+
     function renderCardArtwork(card, isPanel = false) {
       if (card.image) {
         return `
           <div class="artwork-frame w-full h-full">
             <img
-              src="${card.image}"
+              src="./${card.image}"
               alt="${card.number} · ${card.name}"
+              data-attempt="0"
+              data-is-panel="${isPanel ? '1' : '0'}"
               class="artwork-img"
-              onerror="this.parentElement.outerHTML='<div class=&quot;${isPanel ? 'p-2.5' : ''} w-full h-full flex items-center justify-center&quot;>' + decodeURIComponent('${encodeURIComponent(card.svg)}') + '</div>'"
+              onerror="handleArtFallback(this, ${card.id}, '${card.number}', '${encodeURIComponent(card.svg)}')"
             />
           </div>
         `;
@@ -708,7 +729,7 @@
         number: "10",
         roman: "X",
         name: "Guadaña",
-        correspondence: "Marte",
+        correspondence: "Quirón",
         image: "10.jpg",
         keywords: ["CORTE", "DECISIÓN", "ADVERTENCIA"],
         essential: "Algo se define de forma rápida. Puede ser una ruptura, una acción tajante, una sorpresa o una cosecha; exige atención para evitar actuar por reflejo.",
