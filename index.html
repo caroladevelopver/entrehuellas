@@ -1,44 +1,589 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entre Huellas y Estrellas · Oráculo Lenormand — Karina Díaz</title>
+
+  <!-- Tailwind CSS para sistema de grillas, utilidades responsivas y espaciado -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografías: Revine (títulos display Mercurio Retrox) + Plus Jakarta Sans (textos y lectura) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            /* Paleta inspirada en el dorso amarillo acuarelado y motivos botánicos de Karina Díaz */
+            midnight: {
+              950: '#f5eccd',
+              900: '#fbf5e1',
+              850: '#fffbef',
+              800: '#f1e4b8',
+            },
+            parchment: {
+              100: '#1c2418',
+              200: '#2d3826',
+              300: '#49573f',
+              400: '#647258',
+            },
+            gold: {
+              300: '#c94318',
+              400: '#2d5c26',
+              500: '#d8571e',
+              600: '#1e4219',
+            },
+            ochre: {
+              base: '#ecc71b',
+              light: '#f7dc4f',
+              deep: '#cfa70c',
+            },
+          },
+          fontFamily: {
+            serif: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Revine"', '"Cinzel"', '"Cormorant Garamond"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       ESTILOS PERSONALIZADOS — DORSO AMARILLO ACUARELA & TIPOGRAFÍAS REVINE + PLUS JAKARTA SANS
+       ========================================================================== */
+    :root {
+      --bg-ochre: #ecc60e;
+      --bg-ochre-light: #f9e663;
+      --bg-ochre-deep: #cfa204;
+      --ink-dark: #1c2418;
+      --botanical-green: #2d5c26;
+      --poppy-orange: #d8571e;
+    }
+
+    body {
+      background-color: var(--bg-ochre);
+      /* Veladuras y manchas de agua reales inspiradas en el dorso acuarelado de Karina Díaz */
+      background-image:
+        radial-gradient(ellipse 38% 32% at 24% 28%, rgba(252, 238, 128, 0.65) 0%, rgba(252, 238, 128, 0.25) 48%, transparent 72%),
+        radial-gradient(ellipse 28% 24% at 44% 46%, rgba(255, 245, 160, 0.55) 0%, transparent 68%),
+        radial-gradient(ellipse 45% 38% at 76% 22%, rgba(204, 158, 2, 0.34) 0%, transparent 70%),
+        radial-gradient(ellipse 42% 35% at 18% 76%, rgba(212, 166, 4, 0.32) 0%, transparent 68%),
+        radial-gradient(ellipse 50% 42% at 82% 82%, rgba(246, 224, 94, 0.45) 0%, transparent 72%),
+        linear-gradient(160deg, #f1cf18 0%, #e7be0a 52%, #dfb406 100%);
+      color: var(--ink-dark);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Capa de textura de agua, pigmento y papel de acuarela prensado en frío */
+    .paper-grain::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      mix-blend-mode: multiply;
+      z-index: 1;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='watercolorWash'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018' numOctaves='5' seed='14' result='wash'/%3E%3CfeColorMatrix type='matrix' values='0.95 0 0 0 0.05  0.85 0 0 0 0.05  0.1 0 0 0 0  0 0 0 0.55 0' in='wash' result='ochreWash'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' seed='4' result='grain'/%3E%3CfeComposite in='ochreWash' in2='grain' operator='arithmetic' k1='0.35' k2='0.75' k3='0.25' k4='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23watercolorWash)'/%3E%3C/svg%3E");
+      background-size: 520px 520px;
+    }
+
+    /* Borde sutil de reserva amarilla en los márgenes como en la lámina física */
+    .paper-grain::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      box-shadow: inset 0 0 42px rgba(249, 224, 66, 0.55);
+    }
+
+    /* Tipografía Display Revine reservada exclusivamente para títulos */
+    .font-revine {
+      font-family: 'Revine', 'Cinzel', 'Cormorant Garamond', serif;
+      letter-spacing: 0.08em;
+      font-weight: 400;
+    }
+
+    /* Tarjeta Lenormand interactiva sobre fondo amarillo dorso */
+    .lenormand-card {
+      background: linear-gradient(165deg, #fffdf4 0%, #f7edd0 100%);
+      border: 1.5px solid rgba(45, 92, 38, 0.32);
+      box-shadow: 0 8px 20px -6px rgba(84, 63, 4, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease,
+                  background 0.28s ease;
+    }
+
+    .lenormand-card:hover,
+    .lenormand-card:focus-visible {
+      transform: translateY(-6px) scale(1.015);
+      border-color: #2d5c26;
+      box-shadow: 0 16px 28px -8px rgba(68, 50, 2, 0.35), 0 0 0 2px rgba(45, 92, 38, 0.18);
+      outline: none;
+    }
+
+    /* Estado de carta fijada/bloqueada al hacer clic */
+    .lenormand-card.is-pinned {
+      background: linear-gradient(165deg, #ffffff 0%, #faefc8 100%);
+      border: 2px solid #d8571e;
+      transform: translateY(-5px);
+      box-shadow: 0 18px 32px -6px rgba(72, 48, 2, 0.38), 0 0 0 3px rgba(216, 87, 30, 0.2);
+    }
+
+    /* Marco interior de cada carta */
+    .card-inner-frame {
+      border: 1px solid rgba(45, 92, 38, 0.22);
+      transition: border-color 0.28s ease;
+    }
+
+    .lenormand-card:hover .card-inner-frame,
+    .lenormand-card.is-pinned .card-inner-frame {
+      border-color: rgba(216, 87, 30, 0.45);
+    }
+
+    /* Marco de ilustración de arte: encuadre limpio con esquinas redondeadas y sin doble borde */
+    .artwork-frame {
+      border-radius: 0.75rem;
+      overflow: hidden;
+      background-color: #f3e6be;
+      box-shadow: 0 4px 12px -2px rgba(68, 50, 2, 0.22);
+    }
+
+    .artwork-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* Animación suave al cambiar contenido del panel de lectura */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reading-animate {
+      animation: fadeSlideIn 0.26s ease-out forwards;
+    }
+
+    /* Hero Banner con fotografía del mazo desplegado (intro-final.jpg en raíz) */
+    .hero-banner {
+      position: relative;
+      background-color: #241d11;
+      background-image:
+        linear-gradient(105deg, rgba(24, 20, 12, 0.86) 0%, rgba(28, 24, 15, 0.68) 52%, rgba(28, 24, 15, 0.42) 100%),
+        url('intro-final.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* Barra de desplazamiento estilizada */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e5be15;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(45, 92, 38, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(45, 92, 38, 0.75);
+    }
+  </style>
+</head>
+
+<body class="paper-grain antialiased selection:bg-gold-500/25 selection:text-parchment-100">
+
+  <!-- Ornamentos botánicos ambientales inspirados fielmente en el dorso de Karina Díaz -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <!-- Enredadera verde entintada (esquina superior izquierda del dorso) -->
+    <svg class="hidden md:block absolute top-20 left-2 w-52 h-52 opacity-25" viewBox="0 0 220 220" fill="none">
+      <g stroke="#182214" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M36 186 C32 135, 34 78, 36 42 C37 32, 46 30, 56 36 C86 50, 134 46, 184 32 C164 46, 136 56, 108 56 C122 66, 122 86, 104 92 C88 97, 76 84, 84 72 C90 64, 100 68, 98 76" fill="#2d6326"/>
+        <path d="M56 36 C74 34, 94 38, 114 34" fill="none"/>
+        <path d="M35 72 C24 94, 24 122, 34 144 C29 124, 30 100, 35 72 Z" fill="#2d6326"/>
+        <path d="M36 118 C46 136, 46 160, 36 178 C40 158, 40 138, 36 118 Z" fill="#2d6326"/>
+        <path d="M54 52 C44 64, 42 78, 48 88 C52 76, 54 64, 54 52 Z" fill="#2d6326"/>
+        <path d="M126 55 C132 62, 132 70, 125 74 C121 69, 122 61, 126 55 Z" fill="#2d6326"/>
+      </g>
+    </svg>
+
+    <!-- Ramillete vertical de flores amarillas de centro rojo y capullos naranjas (esquina inferior derecha del dorso) -->
+    <svg class="hidden md:block absolute bottom-2 right-2 w-64 h-80 opacity-30" viewBox="0 0 240 320" fill="none">
+      <g stroke="#182214" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M188 26 C186 84, 178 156, 166 226 C158 264, 128 282, 86 276 C122 270, 148 254, 158 220 C168 152, 178 82, 188 26 Z" fill="#2d6326"/>
+        <path d="M186 48 C176 68, 174 88, 182 104 C186 86, 188 66, 186 48 Z" fill="#2d6326"/>
+        <path d="M182 96 C196 108, 200 128, 192 144 C190 126, 186 110, 182 96 Z" fill="#2d6326"/>
+        <path d="M168 182 C144 174, 124 184, 118 202 C134 194, 152 194, 168 182 Z" fill="#2d6326"/>
+        <path d="M150 212 C126 208, 108 222, 106 242 C122 234, 138 232, 150 212 Z" fill="#2d6326"/>
+        <path d="M174 88 C162 82, 150 86, 148 96 C154 102, 166 100, 174 92 Z" fill="#e0561b"/>
+        <path d="M182 178 C194 174, 204 182, 200 194 C192 198, 184 192, 182 178 Z" fill="#e0561b"/>
+        <path d="M126 254 C112 252, 102 260, 102 270 C110 274, 120 268, 126 254 Z" fill="#e0561b"/>
+        <path d="M102 262 L82 256 M102 266 L80 266 M104 270 L86 276" fill="none"/>
+        <g transform="translate(166, 136)">
+          <path d="M0 -34 L9 -13 L32 -16 L16 1 L28 22 L6 14 L-6 34 L-12 12 L-34 14 L-17 -3 L-28 -24 L-7 -14 Z" fill="#f7c616"/>
+          <circle cx="0" cy="0" r="10" fill="#e86e14"/>
+          <circle cx="0" cy="0" r="5.5" fill="#d93218"/>
+        </g>
+        <g transform="translate(154, 238)">
+          <path d="M0 -32 L10 -12 L31 -14 L15 2 L26 22 L5 14 L-7 32 L-12 11 L-32 12 L-16 -4 L-26 -23 L-7 -13 Z" fill="#f7c616"/>
+          <circle cx="0" cy="0" r="9.5" fill="#e86e14"/>
+          <circle cx="0" cy="0" r="5" fill="#d93218"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ==========================================================================
+       SECCIÓN 1: NAVEGACIÓN SUPERIOR
+       ========================================================================== -->
+  <nav aria-label="Navegación principal" class="border-b border-gold-400/25 bg-midnight-850/92 backdrop-blur-md sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#inicio" class="flex items-center gap-2.5 group">
+        <span class="text-gold-300 text-base">✦</span>
+        <div class="leading-tight">
+          <span class="font-revine text-sm sm:text-base text-parchment-100 tracking-[0.1em] block">
+            MERCURIO RETROX
+          </span>
+          <span class="text-[10px] uppercase tracking-[0.18em] text-gold-400 font-semibold block">
+            Karina Díaz
+          </span>
+        </div>
+      </a>
+
+      <div class="hidden md:flex items-center gap-6 text-xs uppercase tracking-[0.16em] font-semibold text-parchment-200">
+        <a href="#inicio" class="hover:text-gold-300 transition">Inicio</a>
+        <a href="#oraculo" class="hover:text-gold-300 transition">El Oráculo</a>
+        <a href="#baraja" class="hover:text-gold-300 transition">Las 36 Láminas</a>
+      </div>
+
+      <button
+        id="dailyCardBtn"
+        type="button"
+        class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-gold-400 via-gold-600 to-gold-400 hover:brightness-110 text-white shadow-md shadow-amber-950/20 border border-gold-600 transition active:scale-[0.98] cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M3 12h2m14 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+          <circle cx="12" cy="12" r="4" />
+        </svg>
+        <span>Carta del día</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==========================================================================
+       SECCIÓN 2: HERO BANNER (FOTOGRAFÍA "intro-final.jpg" EN RAÍZ + H1 PRINCIPAL)
+       ========================================================================== -->
+  <header id="inicio" class="hero-banner relative z-10 border-b-2 border-gold-400/40 overflow-hidden">
+    <img
+      id="heroBgImg"
+      src="intro-final.jpg"
+      alt="Mazo Oráculo de Lenormand Entre Huellas y Estrellas desplegado sobre tela"
+      onerror="this.style.display='none'"
+      class="absolute inset-0 w-full h-full object-cover object-center -z-10"
+    />
+    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-r from-[#1c170d]/90 via-[#221c10]/72 to-[#1c170d]/45 -z-10"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+      <div class="max-w-3xl">
+        <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-ochre-base/20 border border-ochre-light/40 backdrop-blur-sm text-xs uppercase tracking-[0.2em] text-ochre-light font-semibold mb-5">
+          <span>✦ Mercurio Retrox · Arte de Karina Díaz</span>
+          <span class="opacity-50">•</span>
+          <span>36 Láminas</span>
+        </div>
+
+        <h1 class="font-revine text-3xl sm:text-5xl lg:text-[3.35rem] text-[#fffdf4] tracking-[0.07em] leading-[1.15] drop-shadow-sm">
+          ENTRE HUELLAS Y ESTRELLAS · ORÁCULO LENORMAND
+        </h1>
+
+        <p class="text-sm sm:text-base lg:text-lg text-[#f7edd0]/90 mt-5 leading-relaxed max-w-2xl font-normal">
+          Un recorrido simbólico ilustrado a mano donde la tradición del Oráculo Lenormand dialoga con la astrología y la identidad patagónica. Pasá el puntero para una vista previa rápida o hacé clic sobre cualquier carta para fijar su lectura.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3.5">
+          <a
+            href="#oraculo"
+            class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-[0.14em] bg-ochre-base hover:bg-ochre-light text-parchment-100 shadow-lg shadow-black/30 transition"
+          >
+            <span>Explorar las 36 cartas</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </a>
+
+          <button
+            id="heroDailyBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] bg-white/10 hover:bg-white/20 text-[#fffdf4] border border-[#fffdf4]/30 backdrop-blur-sm transition cursor-pointer"
+          >
+            <span>✧ Sacar carta del día</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       SECCIÓN 3: ORÁCULO INTERACTIVO (BUSCADOR + GRILLA DE CARTAS + PANEL LECTURA)
+       ========================================================================== -->
+  <main id="oraculo" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 scroll-mt-16">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 mb-8 border-b border-parchment-100/20">
+      <div>
+        <span class="text-xs uppercase tracking-[0.2em] text-gold-400 font-bold block">
+          ✦ Consulta e Interpretación
+        </span>
+        <h2 class="font-revine text-2xl sm:text-3xl text-parchment-100 tracking-[0.07em] mt-1">
+          EL ORÁCULO Y SUS 36 LÁMINAS
+        </h2>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="relative w-full sm:w-80">
+          <span class="absolute inset-y-0 left-3.5 flex items-center text-parchment-400 pointer-events-none">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+            </svg>
+          </span>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Buscar carta, palabra clave o signo..."
+            aria-label="Buscar carta por nombre, palabra clave o correspondencia"
+            class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-midnight-850/95 border border-gold-400/35 text-parchment-100 placeholder-parchment-400 shadow-sm focus:outline-none focus:border-gold-400 transition"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div id="baraja" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start scroll-mt-24">
+      <section aria-label="Baraja Lenormand" class="lg:col-span-7 order-2 lg:order-1">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-parchment-200 font-semibold">
+            <span class="w-2.5 h-2.5 rounded-full bg-gold-400"></span>
+            <span id="deckCounter">Mostrando 36 de 36 cartas</span>
+          </div>
+
+          <button
+            id="resetFilterBtn"
+            type="button"
+            class="hidden text-xs font-semibold text-gold-300 hover:text-gold-400 underline underline-offset-4 cursor-pointer"
+          >
+            Limpiar búsqueda
+          </button>
+        </div>
+
+        <div
+          id="emptySearchState"
+          class="hidden rounded-2xl border border-gold-400/35 bg-midnight-850/95 p-8 text-center shadow-lg"
+        >
+          <p class="font-revine text-2xl text-parchment-100">Ninguna carta coincide con tu búsqueda</p>
+          <p class="text-sm text-parchment-300 mt-1">Probá con términos como «llegada», «Aries», «Fitz Roy», «intuición» o «abundancia».</p>
+          <button
+            id="emptyResetBtn"
+            type="button"
+            class="mt-4 px-4 py-2 rounded-xl text-xs uppercase tracking-wider font-semibold border border-gold-400 text-gold-400 hover:bg-gold-400/10 transition cursor-pointer"
+          >
+            Ver las 36 cartas
+          </button>
+        </div>
+
+        <div
+          id="cardsGrid"
+          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4"
+        ></div>
+      </section>
+
+      <aside
+        id="oraclePanel"
+        aria-live="polite"
+        aria-label="Oráculo y lectura de la carta seleccionada"
+        class="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-24"
+      >
+        <div class="relative rounded-2xl border-2 border-gold-400/45 bg-gradient-to-b from-midnight-850 to-midnight-900 shadow-2xl shadow-amber-950/25 overflow-hidden">
+          <svg aria-hidden="true" class="pointer-events-none absolute top-11 left-1.5 w-24 h-24 opacity-40" viewBox="0 0 140 140" fill="none">
+            <g stroke="#182214" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 118 C19 84, 20 48, 22 25 C23 19, 29 18, 35 22 C54 31, 84 28, 116 19 C103 28, 86 35, 68 35 C77 41, 77 54, 65 58 C55 61, 48 53, 53 45 C57 40, 63 42, 62 48" fill="#2d6326"/>
+              <path d="M21 46 C14 60, 14 78, 21 92 C17 79, 18 64, 21 46 Z" fill="#2d6326"/>
+              <path d="M22 76 C28 88, 28 102, 22 114 C25 101, 25 88, 22 76 Z" fill="#2d6326"/>
+            </g>
+          </svg>
+
+          <svg aria-hidden="true" class="pointer-events-none absolute bottom-1 right-1 w-28 h-36 opacity-45" viewBox="0 0 150 200" fill="none">
+            <g stroke="#182214" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M118 16 C116 54, 111 98, 104 142 C98 166, 80 177, 52 173 C75 169, 92 159, 98 138 C105 95, 111 51, 118 16 Z" fill="#2d6326"/>
+              <path d="M104 114 C88 109, 76 115, 72 127 C82 122, 94 122, 104 114 Z" fill="#2d6326"/>
+              <path d="M93 133 C78 130, 67 139, 65 152 C75 147, 85 145, 93 133 Z" fill="#2d6326"/>
+              <path d="M108 55 C100 51, 93 54, 92 60 C96 64, 103 63, 108 58 Z" fill="#e0561b"/>
+              <path d="M114 112 C121 109, 128 114, 125 122 C120 124, 115 120, 114 112 Z" fill="#e0561b"/>
+              <path d="M78 159 C69 158, 63 163, 63 169 C68 172, 74 168, 78 159 Z" fill="#e0561b"/>
+              <g transform="translate(103, 85)">
+                <path d="M0 -21 L6 -8 L20 -10 L10 1 L17 14 L4 9 L-4 21 L-8 8 L-21 9 L-11 -2 L-18 -15 L-4 -9 Z" fill="#f7c616"/>
+                <circle cx="0" cy="0" r="6.2" fill="#e86e14"/>
+                <circle cx="0" cy="0" r="3.4" fill="#d93218"/>
+              </g>
+              <g transform="translate(96, 149)">
+                <path d="M0 -20 L6 -8 L19 -9 L9 1 L16 14 L3 9 L-4 20 L-8 7 L-20 8 L-10 -2 L-16 -14 L-4 -8 Z" fill="#f7c616"/>
+                <circle cx="0" cy="0" r="6" fill="#e86e14"/>
+                <circle cx="0" cy="0" r="3.1" fill="#d93218"/>
+              </g>
+            </g>
+          </svg>
+
+          <div class="px-5 py-3.5 border-b border-gold-400/25 bg-midnight-950/90 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="statusIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-gold-400 transition-colors"></span>
+              <span id="statusBadgeText" class="text-xs font-semibold uppercase tracking-[0.16em] text-parchment-200">
+                Oráculo · Vista previa
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button
+                id="prevCardBtn"
+                type="button"
+                title="Carta anterior"
+                aria-label="Carta anterior"
+                class="p-1.5 rounded-lg border border-gold-400/30 bg-white/80 text-parchment-200 hover:text-gold-400 hover:border-gold-400 transition cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+
+              <button
+                id="nextCardBtn"
+                type="button"
+                title="Carta siguiente"
+                aria-label="Carta siguiente"
+                class="p-1.5 rounded-lg border border-gold-400/30 bg-white/80 text-parchment-200 hover:text-gold-400 hover:border-gold-400 transition cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+
+              <button
+                id="unpinBtn"
+                type="button"
+                class="hidden ml-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-gold-300/15 text-gold-300 border border-gold-300/40 hover:bg-gold-300/25 transition cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                <span>Desbloquear</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="oracleReadingContent" class="relative p-5 sm:p-6"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ==========================================================================
+       SECCIÓN 4: FOOTER EDITORIAL Y CONTACTO DE KARINA DÍAZ
+       ========================================================================== -->
+  <footer class="relative z-10 mt-12 border-t-2 border-gold-400/35 bg-midnight-850/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="max-w-3xl mx-auto text-center">
+        <span class="text-gold-300 text-lg block mb-3">✦ ✧ ✦</span>
+        <p class="font-revine text-2xl sm:text-3xl lg:text-4xl text-parchment-100 tracking-[0.06em] leading-snug">
+          “Que cada lectura deje una huella y abra una estrella.”
+        </p>
+
+        <p class="mt-5 text-xs sm:text-sm uppercase tracking-[0.22em] text-gold-400 font-bold">
+          CREACIÓN: Karina Díaz
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3.5">
+          <a
+            href="https://www.instagram.com/mercurioretrox?utm_source=ig_web_button_share_sheet&jplx=ZDNlZDc0MzIxNw=="
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-midnight-950 hover:bg-ochre-base/30 text-parchment-100 border border-gold-400/45 shadow-sm transition"
+          >
+            <svg class="w-4 h-4 text-gold-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+            </svg>
+            <span>@mercurioretrox</span>
+          </a>
+
+          <a
+            href="https://wa.me/542966606119"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gold-400 hover:bg-gold-600 text-white border border-gold-600 shadow-sm transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            </svg>
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-gold-400/20 text-center space-y-2">
+        <p class="text-xs text-parchment-300 max-w-2xl mx-auto leading-relaxed">
+          Esta guía acompaña una práctica simbólica y de reflexión personal. No reemplaza asesoramiento médico, psicológico, legal ni financiero.
+        </p>
+        <p class="text-xs font-semibold text-parchment-200 tracking-wide">
+          © 2026 Entre huellas y estrellas Mazo Lenormand de 36 cartas
+        </p>
+      </div>
+    </div>
+  </footer>
+
   <!-- ==========================================================================
        LÓGICA DE DATOS (36 CARTAS LENORMAND COMPLETAS) E INTERACTIVIDAD
        ========================================================================== -->
   <script>
-    /**
-     * Helper para renderizar la ilustración desde la raíz del repositorio (1.jpg ... 36.jpg),
-     * desde CUSTOM_ARTWORK o el ícono SVG de respaldo si el archivo aún no existe
-     */
     function renderCardArtwork(card, isPanel = false) {
-      const imgSrc = CUSTOM_ARTWORK[card.id] || card.image;
-      if (imgSrc) {
+      if (card.image) {
         return `
-          <div class="artwork-frame w-full h-full relative">
+          <div class="artwork-frame w-full h-full">
             <img
-              src="${imgSrc}"
+              src="${card.image}"
               alt="${card.number} · ${card.name}"
               class="artwork-img"
-              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              onerror="this.parentElement.outerHTML='<div class=&quot;${isPanel ? 'p-2.5' : ''} w-full h-full flex items-center justify-center&quot;>' + decodeURIComponent('${encodeURIComponent(card.svg)}') + '</div>'"
             />
-            <div style="display:none;" class="${isPanel ? 'p-2.5' : 'p-3'} w-full h-full items-center justify-center text-gold-400">
-              ${card.svg}
-            </div>
           </div>
         `;
       }
       return `<div class="${isPanel ? 'p-2.5' : ''} w-full h-full flex items-center justify-center">${card.svg}</div>`;
     }
 
-    /**
-     * Baraja Lenormand completa — "Entre Huellas y Estrellas" (Karina Díaz)
-     * Apunta directamente a 1.jpg ... 36.jpg en la raíz del repositorio de GitHub
-     */
     const LENORMAND_DECK = [
       {
         id: 1,
         number: "01",
         roman: "I",
         name: "Caballero",
-        image: "1.jpg",
         correspondence: "Aries",
+        image: "1.jpg",
         keywords: ["LLEGADA", "MOVIMIENTO", "NOTICIA"],
         essential: "Algo o alguien se acerca. El Caballero anuncia mensajes, oportunidades y comienzos que toman velocidad; pide estar disponible para responder.",
         astrologicalKey: "Aries aporta impulso, coraje e iniciativa. La señal llega para poner en marcha una acción concreta, aunque conviene dirigir la energía antes de lanzarse.",
@@ -51,8 +596,8 @@
         number: "02",
         roman: "II",
         name: "Trébol",
-        image: "2.jpg",
         correspondence: "Sagitario",
+        image: "2.jpg",
         keywords: ["SUERTE", "OCASIÓN", "ALIVIO"],
         essential: "Una oportunidad pequeña pero favorable aparece. Puede ser un golpe de suerte, una solución simple o un respiro que conviene aprovechar mientras está disponible.",
         astrologicalKey: "Sagitario amplía la confianza, el entusiasmo y la mirada de futuro. La fortuna crece cuando se combina optimismo con una decisión oportuna.",
@@ -65,8 +610,8 @@
         number: "03",
         roman: "III",
         name: "Barco",
-        image: "3.jpg",
         correspondence: "Casa IX",
+        image: "3.jpg",
         keywords: ["VIAJE", "DISTANCIA", "EXPANSIÓN"],
         essential: "Movimiento hacia otro horizonte. Habla de viajes, comercio, mudanzas, lejanía o de un proceso interior que invita a salir de lo conocido.",
         astrologicalKey: "La Casa IX rige los grandes viajes, la búsqueda de sentido y la ampliación de la conciencia. Alejarse permite comprender desde otra perspectiva.",
@@ -79,8 +624,8 @@
         number: "04",
         roman: "IV",
         name: "Casa",
-        image: "4.jpg",
         correspondence: "Casa IV",
+        image: "4.jpg",
         keywords: ["HOGAR", "BASE", "PERTENENCIA"],
         essential: "Representa la vivienda, la familia, la intimidad y aquello que brinda estabilidad. También habla de costumbres, protección y asuntos privados.",
         astrologicalKey: "La Casa IV señala las raíces, la memoria familiar y la base emocional. Para crecer hacia afuera primero hace falta reconocer el propio refugio.",
@@ -93,8 +638,8 @@
         number: "05",
         roman: "V",
         name: "Árbol",
-        image: "5.jpg",
         correspondence: "Virgo",
+        image: "5.jpg",
         keywords: ["SALUD", "RAÍCES", "CRECIMIENTO"],
         essential: "Proceso lento, orgánico y duradero. Se relaciona con salud, vitalidad, herencia, familia y resultados que necesitan tiempo para consolidarse.",
         astrologicalKey: "Virgo vincula el bienestar con los hábitos, el cuerpo y el cuidado de los detalles. Lo que se sostiene con constancia echa raíces.",
@@ -107,8 +652,8 @@
         number: "06",
         roman: "VI",
         name: "Nubes",
-        image: "6.jpg",
         correspondence: "Neptuno",
+        image: "6.jpg",
         keywords: ["CONFUSIÓN", "DUDA", "PERCEPCIÓN"],
         essential: "La situación está nublada y la información puede ser incompleta. Señala incertidumbre, cambios de ánimo o una dificultad temporal para ver con claridad.",
         astrologicalKey: "Neptuno disuelve límites y mezcla intuición, deseo y proyección. Es mejor esperar que la niebla baje antes de dar algo por seguro.",
@@ -121,8 +666,8 @@
         number: "07",
         roman: "VII",
         name: "Serpiente",
-        image: "7.jpg",
         correspondence: "Escorpio",
+        image: "7.jpg",
         keywords: ["COMPLEJIDAD", "ESTRATEGIA", "DESEO"],
         essential: "Indica un camino indirecto, una situación enredada o una persona hábil. Según el contexto puede hablar de seducción, celos, manipulación o inteligencia estratégica.",
         astrologicalKey: "Escorpio aporta profundidad, magnetismo e instinto de supervivencia. Invita a mirar motivaciones ocultas y transformar lo que ya no es sano.",
@@ -135,8 +680,8 @@
         number: "08",
         roman: "VIII",
         name: "Ataúd",
-        image: "8.jpg",
         correspondence: "Casa VIII",
+        image: "8.jpg",
         keywords: ["CIERRE", "PAUSA", "TRANSFORMACIÓN"],
         essential: "Una etapa termina o necesita detenerse. Puede señalar duelo, agotamiento, silencio o un cierre imprescindible para que algo distinto pueda comenzar.",
         astrologicalKey: "La Casa VIII habla de pérdidas, crisis, intimidad y renacimiento. Soltar el control permite atravesar una transformación real.",
@@ -149,8 +694,8 @@
         number: "09",
         roman: "IX",
         name: "Ramo",
-        image: "9.jpg",
         correspondence: "Cáncer",
+        image: "9.jpg",
         keywords: ["REGALO", "ALEGRÍA", "INVITACIÓN"],
         essential: "Trae reconocimiento, belleza, amabilidad y momentos agradables. Puede ser una invitación, un gesto de afecto, un obsequio o una celebración.",
         astrologicalKey: "Cáncer expresa cuidado, hospitalidad y sensibilidad. Dar y recibir con ternura fortalece los vínculos y crea un lugar seguro.",
@@ -163,8 +708,8 @@
         number: "10",
         roman: "X",
         name: "Guadaña",
-        image: "10.jpg",
         correspondence: "Marte",
+        image: "10.jpg",
         keywords: ["CORTE", "DECISIÓN", "ADVERTENCIA"],
         essential: "Algo se define de forma rápida. Puede ser una ruptura, una acción tajante, una sorpresa o una cosecha; exige atención para evitar actuar por reflejo.",
         astrologicalKey: "Marte corta, defiende y decide. Su fuerza sirve cuando tiene un objetivo claro; sin dirección puede volverse precipitación o conflicto.",
@@ -177,8 +722,8 @@
         number: "11",
         roman: "XI",
         name: "Látigo",
-        image: "11.jpg",
         correspondence: "Fuego",
+        image: "11.jpg",
         keywords: ["REPETICIÓN", "TENSIÓN", "INTENSIDAD"],
         essential: "Marca discusiones, presión, hábitos repetidos o una energía que insiste. También puede hablar de entrenamiento, deseo y una práctica sostenida.",
         astrologicalKey: "El elemento Fuego activa, confronta y purifica. Bien conducido crea impulso; acumulado sin salida puede quemar o desgastar.",
@@ -191,8 +736,8 @@
         number: "12",
         roman: "XII",
         name: "Pájaros",
-        image: "12.jpg",
         correspondence: "Géminis",
+        image: "12.jpg",
         keywords: ["CONVERSACIÓN", "NERVIOS", "INTERCAMBIO"],
         essential: "Conversaciones, llamadas y noticias se multiplican. Puede señalar una pareja, una charla importante, rumores o una mente demasiado estimulada.",
         astrologicalKey: "Géminis conecta datos, personas y puntos de vista. La clave es comunicar con claridad sin perderse en el ruido.",
@@ -205,8 +750,8 @@
         number: "13",
         roman: "XIII",
         name: "Niño",
-        image: "13.jpg",
         correspondence: "Casa I",
+        image: "13.jpg",
         keywords: ["INICIO", "INOCENCIA", "APRENDIZAJE"],
         essential: "Algo nuevo, pequeño o todavía inexperto comienza. Invita a la curiosidad, a la espontaneidad y a dar pasos simples sin exigir resultados maduros.",
         astrologicalKey: "La Casa I representa la identidad y la forma de entrar en la vida. Todo comienzo permite descubrir una versión nueva de uno mismo.",
@@ -219,8 +764,8 @@
         number: "14",
         roman: "XIV",
         name: "Zorro",
-        image: "14.jpg",
         correspondence: "Casa VI",
+        image: "14.jpg",
         keywords: ["ASTUCIA", "TRABAJO", "CAUTELA"],
         essential: "Pide observar intereses, detalles y estrategias. Puede advertir sobre engaño o conveniencia, pero también destacar la inteligencia práctica y la adaptación.",
         astrologicalKey: "La Casa VI se relaciona con trabajo, servicio, rutinas y método. Revisar cómo se hace cada cosa revela errores y oportunidades.",
@@ -233,8 +778,8 @@
         number: "15",
         roman: "XV",
         name: "Oso",
-        image: "15.jpg",
         correspondence: "Tauro",
+        image: "15.jpg",
         keywords: ["PODER", "PROTECCIÓN", "RECURSOS"],
         essential: "Representa fuerza, autoridad, respaldo económico o una figura protectora. En sombra puede volverse control, posesividad o exceso de dominio.",
         astrologicalKey: "Tauro busca seguridad, sustento y estabilidad material. La verdadera fortaleza protege sin inmovilizar y administra sin acaparar.",
@@ -247,8 +792,8 @@
         number: "16",
         roman: "XVI",
         name: "Estrellas",
-        image: "16.jpg",
         correspondence: "Acuario",
+        image: "16.jpg",
         keywords: ["GUÍA", "ESPERANZA", "VISIÓN"],
         essential: "La dirección se aclara. Es una carta de inspiración, confianza, protección, proyectos de futuro, redes y conexión con algo más amplio.",
         astrologicalKey: "Acuario mira hacia adelante, crea comunidad e imagina alternativas. La visión se vuelve útil cuando puede compartirse y hacerse camino.",
@@ -261,8 +806,8 @@
         number: "17",
         roman: "XVII",
         name: "Cigüeña",
-        image: "17.jpg",
         correspondence: "Júpiter",
+        image: "17.jpg",
         keywords: ["CAMBIO", "MEJORA", "RENOVACIÓN"],
         essential: "Anuncia una modificación favorable: mudanza, avance, cambio de hábitos, llegada o crecimiento familiar. Algo se mueve para evolucionar.",
         astrologicalKey: "Júpiter expande, abre posibilidades y favorece el desarrollo. El cambio prospera cuando hay espacio para recibir lo nuevo.",
@@ -275,8 +820,8 @@
         number: "18",
         roman: "XVIII",
         name: "Perro",
-        image: "18.jpg",
         correspondence: "Casa XI",
+        image: "18.jpg",
         keywords: ["LEALTAD", "AMISTAD", "APOYO"],
         essential: "Señala una amistad confiable, ayuda sincera, compañerismo y fidelidad. También pregunta por la calidad de las alianzas que sostienen el camino.",
         astrologicalKey: "La Casa XI reúne amistades, redes, causas y proyectos compartidos. Los buenos aliados acercan el futuro que se desea construir.",
@@ -289,8 +834,8 @@
         number: "19",
         roman: "XIX",
         name: "Torre",
-        image: "19.jpg",
         correspondence: "Casa X",
+        image: "19.jpg",
         keywords: ["ESTRUCTURA", "DISTANCIA", "AUTORIDAD"],
         essential: "Habla de instituciones, jerarquías, límites y autonomía. Puede indicar una posición elevada, una oficina pública o una distancia que protege y aísla.",
         astrologicalKey: "La Casa X se vincula con vocación, reputación, responsabilidades y autoridad. Construir una posición exige definir qué se quiere representar.",
@@ -303,8 +848,8 @@
         number: "20",
         roman: "XX",
         name: "Jardín",
-        image: "20.jpg",
         correspondence: "Acuario",
+        image: "20.jpg",
         keywords: ["ENCUENTRO", "PÚBLICO", "COMUNIDAD"],
         essential: "La vida social toma protagonismo. Puede ser una reunión, un evento, una audiencia, las redes, un espacio abierto o algo que se hace visible.",
         astrologicalKey: "Acuario favorece la comunidad, la circulación de ideas y los vínculos más allá de lo íntimo. Participar abre posibilidades inesperadas.",
@@ -317,8 +862,8 @@
         number: "21",
         roman: "XXI",
         name: "Montaña",
-        image: "21.jpg",
         correspondence: "Capricornio",
+        image: "21.jpg",
         keywords: ["OBSTÁCULO", "DEMORA", "RESISTENCIA"],
         essential: "Hay una barrera, una espera o un asunto difícil de mover. No siempre pide luchar: a veces conviene rodear, negociar o aceptar otro ritmo.",
         astrologicalKey: "Capricornio aporta disciplina, constancia y sentido de realidad. Ante el obstáculo, invita a avanzar con paciencia, estrategia y esfuerzo sostenido.",
@@ -331,8 +876,8 @@
         number: "22",
         roman: "XXII",
         name: "Caminos",
-        image: "22.jpg",
         correspondence: "Casa VII",
+        image: "22.jpg",
         keywords: ["ELECCIÓN", "ALTERNATIVAS", "DECISIÓN"],
         essential: "Se abren dos o más posibilidades. La carta exige elegir, comparar consecuencias y aceptar que cada dirección deja otra atrás.",
         astrologicalKey: "La Casa VII se relaciona con pareja, sociedades, contratos y el encuentro con el otro. Algunas decisiones no se toman en soledad.",
@@ -345,8 +890,8 @@
         number: "23",
         roman: "XXIII",
         name: "Ratones",
-        image: "23.jpg",
         correspondence: "Casa XII",
+        image: "23.jpg",
         keywords: ["DESGASTE", "PÉRDIDA", "PREOCUPACIÓN"],
         essential: "Algo se consume de a poco: tiempo, dinero, energía o confianza. Señala estrés, deterioro, descuido o pérdidas pequeñas que se acumulan.",
         astrologicalKey: "La Casa XII muestra aquello que opera oculto: miedos, aislamiento, autosabotaje y agotamiento. Ver la fuga permite empezar a repararla.",
@@ -359,8 +904,8 @@
         number: "24",
         roman: "XXIV",
         name: "Corazón",
-        image: "24.jpg",
         correspondence: "Casa V",
+        image: "24.jpg",
         keywords: ["AMOR", "PASIÓN", "ALEGRÍA"],
         essential: "Los sentimientos ocupan el centro. Habla de amor, deseo, afecto, generosidad y de aquello que produce entusiasmo genuino.",
         astrologicalKey: "La Casa V rige romance, creatividad, juego y expresión personal. Amar también es animarse a mostrar lo que hace vibrar.",
@@ -373,8 +918,8 @@
         number: "25",
         roman: "XXV",
         name: "Anillo",
-        image: "25.jpg",
         correspondence: "Libra",
+        image: "25.jpg",
         keywords: ["COMPROMISO", "ACUERDO", "CICLO"],
         essential: "Representa un vínculo, contrato, alianza o promesa. También muestra patrones que vuelven y condiciones que deben sostenerse para que el pacto funcione.",
         astrologicalKey: "Libra habla de reciprocidad, equilibrio y asociación. Un compromiso sano reconoce las necesidades de ambas partes.",
@@ -387,8 +932,8 @@
         number: "26",
         roman: "XXVI",
         name: "Libro",
-        image: "26.jpg",
         correspondence: "Casa III",
+        image: "26.jpg",
         keywords: ["CONOCIMIENTO", "SECRETO", "ESTUDIO"],
         essential: "Hay información por conocer o algo que todavía permanece cerrado. Puede señalar estudios, investigación, un secreto, archivos o saber especializado.",
         astrologicalKey: "La Casa III rige aprendizaje, escritura, preguntas y transmisión de información. Abrir el libro es entrar en una conversación con el mundo.",
@@ -401,8 +946,8 @@
         number: "27",
         roman: "XXVII",
         name: "Carta",
-        image: "27.jpg",
         correspondence: "Aire",
+        image: "27.jpg",
         keywords: ["MENSAJE", "DOCUMENTO", "AVISO"],
         essential: "Llega información escrita: correo, trámite, contrato, resultado o conversación formal. El contenido y las cartas vecinas indican su tono.",
         astrologicalKey: "El elemento Aire pone ideas en circulación y permite nombrar, comparar y comunicar. Lo dicho con precisión evita interpretaciones innecesarias.",
@@ -415,8 +960,8 @@
         number: "28",
         roman: "XXVIII",
         name: "Hombre",
-        image: "28.jpg",
         correspondence: "Marte",
+        image: "28.jpg",
         keywords: ["FIGURA MASCULINA", "ACCIÓN", "INICIATIVA"],
         essential: "Puede representar al consultante o a una figura masculina relevante, según la asignación elegida para la lectura. También concentra una actitud activa y directa.",
         astrologicalKey: "Marte aporta decisión, deseo, coraje y capacidad de actuar. En exceso puede reaccionar antes de escuchar o medir consecuencias.",
@@ -429,8 +974,8 @@
         number: "29",
         roman: "XXIX",
         name: "Mujer",
-        image: "29.jpg",
         correspondence: "Venus",
+        image: "29.jpg",
         keywords: ["FIGURA FEMENINA", "VÍNCULO", "RECEPTIVIDAD"],
         essential: "Puede representar a la consultante o a una figura femenina relevante, según la asignación de la lectura. También señala una actitud receptiva y relacional.",
         astrologicalKey: "Venus habla de atracción, valores, placer, belleza y acuerdos. Recibir no es pasividad: es reconocer qué merece acercarse.",
@@ -443,8 +988,8 @@
         number: "30",
         roman: "XXX",
         name: "Lirios",
-        image: "30.jpg",
         correspondence: "Saturno",
+        image: "30.jpg",
         keywords: ["MADUREZ", "PAZ", "INTEGRIDAD"],
         essential: "Invita a la serenidad, la experiencia y la armonía. Puede señalar familia, sensualidad madura, una persona mayor o asuntos que requieren conducta ética.",
         astrologicalKey: "Saturno enseña mediante tiempo, límites y responsabilidad. La paz profunda no evita el proceso: nace de haberlo atravesado.",
@@ -457,8 +1002,8 @@
         number: "31",
         roman: "XXXI",
         name: "Sol",
-        image: "31.jpg",
         correspondence: "Leo",
+        image: "31.jpg",
         keywords: ["ÉXITO", "VITALIDAD", "CLARIDAD"],
         essential: "Es una confirmación luminosa: logro, energía, alegría, verdad y reconocimiento. Potencia las cartas cercanas y muestra lo que puede prosperar.",
         astrologicalKey: "Leo irradia creatividad, confianza y presencia. Brillar con autenticidad inspira; buscar solo aprobación agota.",
@@ -471,8 +1016,8 @@
         number: "32",
         roman: "XXXII",
         name: "Luna",
-        image: "32.jpg",
         correspondence: "Agua",
+        image: "32.jpg",
         keywords: ["INTUICIÓN", "EMOCIÓN", "CICLOS"],
         essential: "Habla del mundo sensible, los sueños, la memoria, la percepción y el reconocimiento emocional. También señala ritmos cambiantes y vida interior.",
         astrologicalKey: "El elemento Agua siente, contiene y conecta. Escuchar la intuición requiere distinguir una señal profunda de una reacción pasajera.",
@@ -485,8 +1030,8 @@
         number: "33",
         roman: "XXXIII",
         name: "Llave",
-        image: "33.jpg",
         correspondence: "Sol",
+        image: "33.jpg",
         keywords: ["SOLUCIÓN", "CERTEZA", "APERTURA"],
         essential: "La respuesta está disponible. Indica algo importante, una solución, acceso, éxito o la pieza que destraba una situación.",
         astrologicalKey: "El Sol ilumina y vuelve evidente lo esencial. Cuando aparece la clave correcta, la energía deja de dispersarse.",
@@ -499,8 +1044,8 @@
         number: "34",
         roman: "XXXIV",
         name: "Peces",
-        image: "34.jpg",
         correspondence: "Casa II",
+        image: "34.jpg",
         keywords: ["DINERO", "ABUNDANCIA", "FLUJO"],
         essential: "Se relaciona con finanzas, negocios, recursos, intercambio y autonomía. La abundancia necesita movimiento, pero también conciencia de su dirección.",
         astrologicalKey: "La Casa II representa ingresos, posesiones, talentos y valores personales. Administrar bien comienza por saber qué tiene verdadero valor.",
@@ -513,8 +1058,8 @@
         number: "35",
         roman: "XXXV",
         name: "Ancla",
-        image: "35.jpg",
         correspondence: "Tierra",
+        image: "35.jpg",
         keywords: ["ESTABILIDAD", "TRABAJO", "PERMANENCIA"],
         essential: "Algo se sostiene, se fija o llega a puerto. Habla de seguridad, constancia, trabajo duradero y también de aquello que cuesta soltar.",
         astrologicalKey: "El elemento Tierra materializa, ordena y da forma. La estabilidad es fértil cuando sostiene el movimiento, no cuando lo impide.",
@@ -527,8 +1072,8 @@
         number: "36",
         roman: "XXXVI",
         name: "Cruz",
-        image: "36.jpg",
         correspondence: "Piscis",
+        image: "36.jpg",
         keywords: ["PRUEBA", "CARGA", "SENTIDO"],
         essential: "Señala una responsabilidad pesada, una experiencia inevitable o una prueba que pide aceptación. También puede hablar de fe, destino y aprendizaje espiritual.",
         astrologicalKey: "Piscis aporta compasión, entrega y trascendencia. Aceptar no significa resignarse: permite encontrar sentido y elegir cómo atravesar la experiencia.",
@@ -537,9 +1082,298 @@
         svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M32 12v40M18 25h28"/><circle cx="32" cy="25" r="7"/></svg>`
       }
     ];
-// ... existing code ...
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "index.html";
-        document.body.appendChild(a);
-// ... existing code ...
+
+    /* ==========================================================================
+       ESTADO DE LA APLICACIÓN
+       ========================================================================== */
+    const state = {
+      activeCardId: 1,
+      pinnedCardId: null,
+      searchQuery: ""
+    };
+
+    const cardsGrid = document.getElementById("cardsGrid");
+    const oracleReadingContent = document.getElementById("oracleReadingContent");
+    const statusIndicatorDot = document.getElementById("statusIndicatorDot");
+    const statusBadgeText = document.getElementById("statusBadgeText");
+    const unpinBtn = document.getElementById("unpinBtn");
+    const prevCardBtn = document.getElementById("prevCardBtn");
+    const nextCardBtn = document.getElementById("nextCardBtn");
+    const searchInput = document.getElementById("searchInput");
+    const dailyCardBtn = document.getElementById("dailyCardBtn");
+    const deckCounter = document.getElementById("deckCounter");
+    const resetFilterBtn = document.getElementById("resetFilterBtn");
+    const emptySearchState = document.getElementById("emptySearchState");
+    const emptyResetBtn = document.getElementById("emptyResetBtn");
+
+    function getFilteredCards() {
+      const q = state.searchQuery.trim().toLowerCase();
+      if (!q) return LENORMAND_DECK;
+
+      return LENORMAND_DECK.filter((card) => {
+        const inName = card.name.toLowerCase().includes(q);
+        const inNumber = card.number.includes(q) || String(card.id) === q || card.roman.toLowerCase() === q;
+        const inCorrespondence = card.correspondence.toLowerCase().includes(q);
+        const inKeywords = card.keywords.some((kw) => kw.toLowerCase().includes(q));
+        const inEssential = card.essential.toLowerCase().includes(q);
+        const inFootprint = card.footprint.toLowerCase().includes(q);
+        return inName || inNumber || inCorrespondence || inKeywords || inEssential || inFootprint;
+      });
+    }
+
+    function renderCardsGrid() {
+      const filtered = getFilteredCards();
+
+      deckCounter.textContent = `Mostrando ${filtered.length} de ${LENORMAND_DECK.length} cartas`;
+      resetFilterBtn.classList.toggle("hidden", state.searchQuery.trim() === "");
+      emptySearchState.classList.toggle("hidden", filtered.length > 0);
+      cardsGrid.classList.toggle("hidden", filtered.length === 0);
+
+      cardsGrid.innerHTML = filtered
+        .map((card) => {
+          const isPinned = state.pinnedCardId === card.id;
+          const hasCustomArt = Boolean(card.image);
+          return `
+            <button
+              type="button"
+              data-card-id="${card.id}"
+              aria-pressed="${isPinned}"
+              aria-label="Carta ${card.number}: ${card.name} (${card.correspondence}). ${isPinned ? "Fijada actualmente" : "Seleccionar para leer"}"
+              class="lenormand-card ${isPinned ? "is-pinned" : ""} group relative rounded-2xl p-2 text-left flex flex-col justify-between aspect-[3/4.35] cursor-pointer"
+            >
+              <div class="card-inner-frame rounded-xl w-full h-full p-2 flex flex-col justify-between relative overflow-hidden">
+                <div class="flex items-center justify-between gap-1 text-[11px] mb-1">
+                  <span class="font-revine tracking-wider text-gold-300 font-bold">${card.number}</span>
+                  <span class="text-[10px] uppercase tracking-wider text-parchment-300 font-semibold truncate">${card.correspondence}</span>
+                </div>
+
+                <div class="${hasCustomArt ? 'w-full flex-1 my-0.5 min-h-0' : 'my-auto w-16 h-16 sm:w-20 sm:h-20 mx-auto'} text-gold-400 group-hover:text-gold-300 transition-colors duration-300">
+                  ${renderCardArtwork(card, false)}
+                </div>
+
+                <div class="text-center pt-1.5 mt-1 border-t border-gold-400/25">
+                  <h2 class="font-revine text-sm sm:text-base font-semibold text-parchment-100 leading-tight tracking-wider uppercase group-hover:text-gold-300 transition-colors">
+                    ${card.name}
+                  </h2>
+                  <p class="text-[9px] uppercase tracking-[0.11em] text-parchment-300 font-medium mt-0.5 truncate">
+                    ${card.keywords.join(" · ")}
+                  </p>
+                </div>
+
+                ${
+                  isPinned
+                    ? `<span title="Carta fijada" class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-gold-300 shadow-[0_0_8px_#d8571e] z-10"></span>`
+                    : ""
+                }
+              </div>
+            </button>
+          `;
+        })
+        .join("");
+
+      attachCardListeners();
+    }
+
+    function renderOraclePanel(animate = true) {
+      const targetId = state.pinnedCardId ?? state.activeCardId;
+      const card = LENORMAND_DECK.find((c) => c.id === targetId) || LENORMAND_DECK[0];
+      const isPinned = state.pinnedCardId !== null;
+      const hasCustomArt = Boolean(card.image);
+
+      if (isPinned) {
+        statusIndicatorDot.className = "w-2.5 h-2.5 rounded-full bg-gold-300 shadow-[0_0_8px_#d8571e]";
+        statusBadgeText.textContent = "Carta fijada · Lectura activa";
+        statusBadgeText.className = "text-xs font-bold uppercase tracking-[0.16em] text-gold-300";
+        unpinBtn.classList.remove("hidden");
+      } else {
+        statusIndicatorDot.className = "w-2.5 h-2.5 rounded-full bg-gold-400";
+        statusBadgeText.textContent = "Oráculo · Vista previa";
+        statusBadgeText.className = "text-xs font-semibold uppercase tracking-[0.16em] text-parchment-200";
+        unpinBtn.classList.add("hidden");
+      }
+
+      oracleReadingContent.innerHTML = `
+        <div class="${animate ? "reading-animate" : ""} space-y-4">
+          <div class="flex items-center gap-4">
+            <div class="${hasCustomArt ? 'w-20 h-28 sm:w-24 sm:h-32' : 'w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-gold-400/35 bg-midnight-950'} text-gold-400 shrink-0">
+              ${renderCardArtwork(card, true)}
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 text-xs text-gold-300 font-semibold">
+                <span class="font-revine tracking-wider font-bold">${card.number} · ${card.roman}</span>
+                <span class="text-parchment-400/50">|</span>
+                <span class="uppercase tracking-[0.14em] text-parchment-300">Correspondencia: <strong class="font-bold text-gold-400">${card.correspondence}</strong></span>
+              </div>
+              <h2 class="font-revine text-2xl sm:text-3xl font-semibold text-parchment-100 uppercase leading-tight mt-1">
+                ${card.number} · ${card.name}
+              </h2>
+              <p class="text-[11px] text-parchment-300 mt-1">
+                Arte: Karina Díaz · <span class="italic">Entre Huellas y Estrellas</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            ${card.keywords
+              .map(
+                (kw) => `
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-[0.14em] uppercase bg-gold-400/12 border border-gold-400/35 text-gold-600">
+                  ${kw}
+                </span>
+              `
+              )
+              .join("")}
+          </div>
+
+          <div class="pt-3 border-t border-gold-400/20">
+            <h3 class="text-[11px] uppercase tracking-[0.18em] text-gold-300 font-bold mb-1">
+              Lectura esencial
+            </h3>
+            <p class="text-sm text-parchment-100 leading-relaxed">
+              ${card.essential}
+            </p>
+          </div>
+
+          <div class="rounded-xl p-3.5 bg-midnight-950/85 border border-gold-400/25">
+            <h3 class="text-[11px] uppercase tracking-[0.18em] text-gold-400 font-bold mb-1 flex items-center gap-1.5">
+              <span>✧</span> Clave astrológica · ${card.correspondence}
+            </h3>
+            <p class="text-xs sm:text-[13px] text-parchment-200 leading-relaxed">
+              ${card.astrologicalKey}
+            </p>
+          </div>
+
+          <div class="rounded-xl p-3.5 bg-midnight-950/85 border border-gold-400/25">
+            <h3 class="text-[11px] uppercase tracking-[0.18em] text-gold-400 font-bold mb-1 flex items-center gap-1.5">
+              <span>✦</span> Huella de esta carta
+            </h3>
+            <p class="text-xs sm:text-[13px] text-parchment-200 leading-relaxed">
+              ${card.footprint}
+            </p>
+          </div>
+
+          <div class="rounded-xl p-4 bg-gradient-to-r from-ochre-base/30 via-ochre-light/20 to-transparent border-l-4 border-gold-300">
+            <span class="block text-[10px] uppercase tracking-[0.2em] text-gold-300 font-bold">
+              Pregunta guía
+            </span>
+            <p class="font-revine text-lg sm:text-xl text-parchment-100 mt-1.5 leading-snug tracking-[0.05em]">
+              “${card.guidingQuestion}”
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    function attachCardListeners() {
+      const cardElements = cardsGrid.querySelectorAll("[data-card-id]");
+
+      cardElements.forEach((el) => {
+        const cardId = Number(el.getAttribute("data-card-id"));
+
+        el.addEventListener("mouseenter", () => {
+          if (state.pinnedCardId === null && state.activeCardId !== cardId) {
+            state.activeCardId = cardId;
+            renderOraclePanel(true);
+          }
+        });
+
+        el.addEventListener("focus", () => {
+          if (state.pinnedCardId === null && state.activeCardId !== cardId) {
+            state.activeCardId = cardId;
+            renderOraclePanel(true);
+          }
+        });
+
+        el.addEventListener("click", () => {
+          if (state.pinnedCardId === cardId) {
+            state.pinnedCardId = null;
+          } else {
+            state.pinnedCardId = cardId;
+            state.activeCardId = cardId;
+          }
+          renderCardsGrid();
+          renderOraclePanel(true);
+
+          if (window.innerWidth < 1024 && state.pinnedCardId !== null) {
+            document.getElementById("oraclePanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
+      });
+    }
+
+    function navigateCard(delta) {
+      const currentId = state.pinnedCardId ?? state.activeCardId;
+      const currentIndex = LENORMAND_DECK.findIndex((c) => c.id === currentId);
+      const nextIndex = (currentIndex + delta + LENORMAND_DECK.length) % LENORMAND_DECK.length;
+      const nextCard = LENORMAND_DECK[nextIndex];
+
+      state.activeCardId = nextCard.id;
+      state.pinnedCardId = nextCard.id;
+
+      renderCardsGrid();
+      renderOraclePanel(true);
+    }
+
+    function drawDailyCard() {
+      if (state.searchQuery.trim() !== "") {
+        state.searchQuery = "";
+        searchInput.value = "";
+      }
+
+      let randomCard;
+      do {
+        const randomIndex = Math.floor(Math.random() * LENORMAND_DECK.length);
+        randomCard = LENORMAND_DECK[randomIndex];
+      } while (LENORMAND_DECK.length > 1 && randomCard.id === state.pinnedCardId);
+
+      state.activeCardId = randomCard.id;
+      state.pinnedCardId = randomCard.id;
+
+      renderCardsGrid();
+      renderOraclePanel(true);
+
+      const selectedEl = cardsGrid.querySelector(`[data-card-id="${randomCard.id}"]`);
+      if (selectedEl) {
+        selectedEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    unpinBtn.addEventListener("click", () => {
+      state.pinnedCardId = null;
+      renderCardsGrid();
+      renderOraclePanel(false);
+    });
+
+    prevCardBtn.addEventListener("click", () => navigateCard(-1));
+    nextCardBtn.addEventListener("click", () => navigateCard(1));
+    dailyCardBtn.addEventListener("click", drawDailyCard);
+
+    const heroDailyBtn = document.getElementById("heroDailyBtn");
+    if (heroDailyBtn) {
+      heroDailyBtn.addEventListener("click", () => {
+        drawDailyCard();
+        document.getElementById("oraculo").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      renderCardsGrid();
+    });
+
+    function clearSearch() {
+      state.searchQuery = "";
+      searchInput.value = "";
+      renderCardsGrid();
+    }
+
+    resetFilterBtn.addEventListener("click", clearSearch);
+    emptyResetBtn.addEventListener("click", clearSearch);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderCardsGrid();
+      renderOraclePanel(false);
+    });
+  </script>
+</body>
+</html>
