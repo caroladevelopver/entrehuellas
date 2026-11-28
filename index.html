@@ -1,0 +1,545 @@
+<!-- ... existing code ... -->
+  <!-- ==========================================================================
+       LÓGICA DE DATOS (36 CARTAS LENORMAND COMPLETAS) E INTERACTIVIDAD
+       ========================================================================== -->
+  <script>
+    /**
+     * Helper para renderizar la ilustración desde la raíz del repositorio (1.jpg ... 36.jpg),
+     * desde CUSTOM_ARTWORK o el ícono SVG de respaldo si el archivo aún no existe
+     */
+    function renderCardArtwork(card, isPanel = false) {
+      const imgSrc = CUSTOM_ARTWORK[card.id] || card.image;
+      if (imgSrc) {
+        return `
+          <div class="artwork-frame w-full h-full relative">
+            <img
+              src="${imgSrc}"
+              alt="${card.number} · ${card.name}"
+              class="artwork-img"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div style="display:none;" class="${isPanel ? 'p-2.5' : 'p-3'} w-full h-full items-center justify-center text-gold-400">
+              ${card.svg}
+            </div>
+          </div>
+        `;
+      }
+      return `<div class="${isPanel ? 'p-2.5' : ''} w-full h-full flex items-center justify-center">${card.svg}</div>`;
+    }
+
+    /**
+     * Baraja Lenormand completa — "Entre Huellas y Estrellas" (Karina Díaz)
+     * Apunta directamente a 1.jpg ... 36.jpg en la raíz del repositorio de GitHub
+     */
+    const LENORMAND_DECK = [
+      {
+        id: 1,
+        number: "01",
+        roman: "I",
+        name: "Caballero",
+        image: "1.jpg",
+        correspondence: "Aries",
+        keywords: ["LLEGADA", "MOVIMIENTO", "NOTICIA"],
+        essential: "Algo o alguien se acerca. El Caballero anuncia mensajes, oportunidades y comienzos que toman velocidad; pide estar disponible para responder.",
+        astrologicalKey: "Aries aporta impulso, coraje e iniciativa. La señal llega para poner en marcha una acción concreta, aunque conviene dirigir la energía antes de lanzarse.",
+        footprint: "El jinete con boina y su caballo pinto abren el recorrido con identidad patagónica: avanzar también es reconocer de dónde venimos.",
+        guidingQuestion: "¿Qué está llegando y qué primer paso me pide?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="38" cy="14" r="4"/><path d="M35 20l-6 9 7 4 4 10"/><path d="M16 40c4-8 14-10 22-8l10-3 4 5-5 4-4 13"/><path d="M22 40l-4 11M31 41l-2 10"/><path d="M12 37c2-4 5-5 8-3"/></svg>`
+      },
+      {
+        id: 2,
+        number: "02",
+        roman: "II",
+        name: "Trébol",
+        image: "2.jpg",
+        correspondence: "Sagitario",
+        keywords: ["SUERTE", "OCASIÓN", "ALIVIO"],
+        essential: "Una oportunidad pequeña pero favorable aparece. Puede ser un golpe de suerte, una solución simple o un respiro que conviene aprovechar mientras está disponible.",
+        astrologicalKey: "Sagitario amplía la confianza, el entusiasmo y la mirada de futuro. La fortuna crece cuando se combina optimismo con una decisión oportuna.",
+        footprint: "El trébol y las vaquitas de San Antonio recuerdan que lo extraordinario puede presentarse en una escena mínima.",
+        guidingQuestion: "¿Qué oportunidad sencilla tengo hoy delante?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M32 30c-5-8-14-6-12 2 2 6 12 2 12 2s10 4 12-2c2-8-7-10-12-2z"/><path d="M32 30c-8-5-6-14 2-12 6 2 2 12 2 12s4 10-2 12c-8 2-10-7-2-12z"/><path d="M32 36c0 8-3 14-8 18"/><circle cx="32" cy="31" r="2"/></svg>`
+      },
+      {
+        id: 3,
+        number: "03",
+        roman: "III",
+        name: "Barco",
+        image: "3.jpg",
+        correspondence: "Casa IX",
+        keywords: ["VIAJE", "DISTANCIA", "EXPANSIÓN"],
+        essential: "Movimiento hacia otro horizonte. Habla de viajes, comercio, mudanzas, lejanía o de un proceso interior que invita a salir de lo conocido.",
+        astrologicalKey: "La Casa IX rige los grandes viajes, la búsqueda de sentido y la ampliación de la conciencia. Alejarse permite comprender desde otra perspectiva.",
+        footprint: "La imagen se inspira en el remolcador Enrique, embarcación histórica de YCF, varada en la ría de Río Gallegos desde 1993. Su presencia enlaza viajes, trabajo y memoria local.",
+        guidingQuestion: "¿Qué horizonte me invita a ampliar mi mundo?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M32 10v28"/><path d="M32 12l16 18H32"/><path d="M29 16L16 30h13"/><path d="M12 38h40l-5 10H17l-5-10z"/><path d="M10 52c4 2 8 2 12 0s8-2 12 0 8 2 12 0 6-1 8 0"/></svg>`
+      },
+      {
+        id: 4,
+        number: "04",
+        roman: "IV",
+        name: "Casa",
+        image: "4.jpg",
+        correspondence: "Casa IV",
+        keywords: ["HOGAR", "BASE", "PERTENENCIA"],
+        essential: "Representa la vivienda, la familia, la intimidad y aquello que brinda estabilidad. También habla de costumbres, protección y asuntos privados.",
+        astrologicalKey: "La Casa IV señala las raíces, la memoria familiar y la base emocional. Para crecer hacia afuera primero hace falta reconocer el propio refugio.",
+        footprint: "La casa azul, el sendero, las flores y el gato muestran un hogar vivido: seguridad, cuidado y pertenencia cotidiana.",
+        guidingQuestion: "¿Qué necesito fortalecer en mi base?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M12 30L32 13l20 17"/><path d="M18 26v24h28V26"/><path d="M28 50V37h8v13"/><path d="M42 15v7"/><rect x="22" y="30" width="4" height="4"/></svg>`
+      },
+      {
+        id: 5,
+        number: "05",
+        roman: "V",
+        name: "Árbol",
+        image: "5.jpg",
+        correspondence: "Virgo",
+        keywords: ["SALUD", "RAÍCES", "CRECIMIENTO"],
+        essential: "Proceso lento, orgánico y duradero. Se relaciona con salud, vitalidad, herencia, familia y resultados que necesitan tiempo para consolidarse.",
+        astrologicalKey: "Virgo vincula el bienestar con los hábitos, el cuerpo y el cuidado de los detalles. Lo que se sostiene con constancia echa raíces.",
+        footprint: "Un mismo árbol atraviesa las estaciones: cada etapa tiene su función dentro de un crecimiento mayor.",
+        guidingQuestion: "¿Qué hábito puede darme estabilidad a largo plazo?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M32 52V32"/><path d="M24 52c3-3 6-4 8-4s5 1 8 4"/><path d="M32 36l-7-7M32 33l7-6"/><path d="M22 34c-6 0-10-5-8-11 1-4 5-6 8-6 2-5 9-7 14-4 5-3 12-1 14 4 3 0 7 2 8 6 2 6-2 11-8 11"/></svg>`
+      },
+      {
+        id: 6,
+        number: "06",
+        roman: "VI",
+        name: "Nubes",
+        image: "6.jpg",
+        correspondence: "Neptuno",
+        keywords: ["CONFUSIÓN", "DUDA", "PERCEPCIÓN"],
+        essential: "La situación está nublada y la información puede ser incompleta. Señala incertidumbre, cambios de ánimo o una dificultad temporal para ver con claridad.",
+        astrologicalKey: "Neptuno disuelve límites y mezcla intuición, deseo y proyección. Es mejor esperar que la niebla baje antes de dar algo por seguro.",
+        footprint: "Los rostros felinos que aparecen entre las nubes muestran cómo la mente completa aquello que todavía no distingue.",
+        guidingQuestion: "¿Qué estoy imaginando y qué sé realmente?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M18 42h29a9 9 0 0 0 1-17.9A13 13 0 0 0 23 20a10 10 0 0 0-5 22z"/><path d="M14 48h22M26 53h24"/></svg>`
+      },
+      {
+        id: 7,
+        number: "07",
+        roman: "VII",
+        name: "Serpiente",
+        image: "7.jpg",
+        correspondence: "Escorpio",
+        keywords: ["COMPLEJIDAD", "ESTRATEGIA", "DESEO"],
+        essential: "Indica un camino indirecto, una situación enredada o una persona hábil. Según el contexto puede hablar de seducción, celos, manipulación o inteligencia estratégica.",
+        astrologicalKey: "Escorpio aporta profundidad, magnetismo e instinto de supervivencia. Invita a mirar motivaciones ocultas y transformar lo que ya no es sano.",
+        footprint: "La serpiente se enrosca junto al fruto: deseo, conocimiento y riesgo conviven en una misma elección.",
+        guidingQuestion: "¿Qué intención profunda necesito reconocer?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M40 16c4 0 6 3 4 6-3 4-18 3-20 9-2 6 18 5 16 12-2 6-16 5-22 9"/><circle cx="42" cy="16" r="1.5"/><path d="M46 15l4-2M46 17l4 1"/></svg>`
+      },
+      {
+        id: 8,
+        number: "08",
+        roman: "VIII",
+        name: "Ataúd",
+        image: "8.jpg",
+        correspondence: "Casa VIII",
+        keywords: ["CIERRE", "PAUSA", "TRANSFORMACIÓN"],
+        essential: "Una etapa termina o necesita detenerse. Puede señalar duelo, agotamiento, silencio o un cierre imprescindible para que algo distinto pueda comenzar.",
+        astrologicalKey: "La Casa VIII habla de pérdidas, crisis, intimidad y renacimiento. Soltar el control permite atravesar una transformación real.",
+        footprint: "El ataúd bajo un cielo encendido vuelve visible el final: nombrarlo ayuda a despedirlo y darle sentido.",
+        guidingQuestion: "¿Qué ciclo ya cumplió su función?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polygon points="25,11 39,11 45,25 38,53 26,53 19,25"/><path d="M32 20v16M26 26h12"/></svg>`
+      },
+      {
+        id: 9,
+        number: "09",
+        roman: "IX",
+        name: "Ramo",
+        image: "9.jpg",
+        correspondence: "Cáncer",
+        keywords: ["REGALO", "ALEGRÍA", "INVITACIÓN"],
+        essential: "Trae reconocimiento, belleza, amabilidad y momentos agradables. Puede ser una invitación, un gesto de afecto, un obsequio o una celebración.",
+        astrologicalKey: "Cáncer expresa cuidado, hospitalidad y sensibilidad. Dar y recibir con ternura fortalece los vínculos y crea un lugar seguro.",
+        footprint: "Las flores reunidas y el lazo convierten la diversidad en ofrenda: un gesto sencillo puede cambiar el clima emocional.",
+        guidingQuestion: "¿Qué gesto de gratitud puedo ofrecer o recibir?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="32" cy="20" r="5"/><circle cx="22" cy="25" r="4.5"/><circle cx="42" cy="25" r="4.5"/><path d="M32 25v26M24 29l8 12M40 29l-8 12"/><path d="M26 41c4 2 8 2 12 0"/></svg>`
+      },
+      {
+        id: 10,
+        number: "10",
+        roman: "X",
+        name: "Guadaña",
+        image: "10.jpg",
+        correspondence: "Marte",
+        keywords: ["CORTE", "DECISIÓN", "ADVERTENCIA"],
+        essential: "Algo se define de forma rápida. Puede ser una ruptura, una acción tajante, una sorpresa o una cosecha; exige atención para evitar actuar por reflejo.",
+        astrologicalKey: "Marte corta, defiende y decide. Su fuerza sirve cuando tiene un objetivo claro; sin dirección puede volverse precipitación o conflicto.",
+        footprint: "La guadaña junto al trigo muestra sus dos caras: separar de raíz y recoger aquello que ya está maduro.",
+        guidingQuestion: "¿Qué debo cortar con precisión, no con impulso?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M44 14L24 52"/><path d="M44 14C28 12 16 20 14 31c7-5 17-7 27-5"/></svg>`
+      },
+      {
+        id: 11,
+        number: "11",
+        roman: "XI",
+        name: "Látigo",
+        image: "11.jpg",
+        correspondence: "Fuego",
+        keywords: ["REPETICIÓN", "TENSIÓN", "INTENSIDAD"],
+        essential: "Marca discusiones, presión, hábitos repetidos o una energía que insiste. También puede hablar de entrenamiento, deseo y una práctica sostenida.",
+        astrologicalKey: "El elemento Fuego activa, confronta y purifica. Bien conducido crea impulso; acumulado sin salida puede quemar o desgastar.",
+        footprint: "La cuerda y los instrumentos de trabajo muestran cómo la repetición puede disciplinar, pero también dejar marcas.",
+        guidingQuestion: "¿Qué patrón estoy alimentando cada vez que se repite?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M16 48l16-16"/><path d="M32 32c8-8 18-16 14-20s-14 6-8 14c5 7 15 11 10 18-4 5-12 2-15-2"/></svg>`
+      },
+      {
+        id: 12,
+        number: "12",
+        roman: "XII",
+        name: "Pájaros",
+        image: "12.jpg",
+        correspondence: "Géminis",
+        keywords: ["CONVERSACIÓN", "NERVIOS", "INTERCAMBIO"],
+        essential: "Conversaciones, llamadas y noticias se multiplican. Puede señalar una pareja, una charla importante, rumores o una mente demasiado estimulada.",
+        astrologicalKey: "Géminis conecta datos, personas y puntos de vista. La clave es comunicar con claridad sin perderse en el ruido.",
+        footprint: "Los pájaros alrededor de las tazas convierten la mesa compartida en escenario de noticias, preguntas y comentarios.",
+        guidingQuestion: "¿Qué conversación necesito ordenar o escuchar mejor?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M14 26c5-5 11-5 16 0 5-5 11-5 16 0"/><path d="M22 42c4-4 9-4 13 0 4-4 9-4 13 0"/></svg>`
+      },
+      {
+        id: 13,
+        number: "13",
+        roman: "XIII",
+        name: "Niño",
+        image: "13.jpg",
+        correspondence: "Casa I",
+        keywords: ["INICIO", "INOCENCIA", "APRENDIZAJE"],
+        essential: "Algo nuevo, pequeño o todavía inexperto comienza. Invita a la curiosidad, a la espontaneidad y a dar pasos simples sin exigir resultados maduros.",
+        astrologicalKey: "La Casa I representa la identidad y la forma de entrar en la vida. Todo comienzo permite descubrir una versión nueva de uno mismo.",
+        footprint: "La niña dibuja en el suelo: crear también es ensayar, jugar y aprender sin conocer todavía el resultado.",
+        guidingQuestion: "¿Qué puedo comenzar con una mirada más fresca?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="32" cy="18" r="6"/><path d="M22 32l10-6 10 6"/><path d="M32 26v14l-7 12M32 40l7 12"/></svg>`
+      },
+      {
+        id: 14,
+        number: "14",
+        roman: "XIV",
+        name: "Zorro",
+        image: "14.jpg",
+        correspondence: "Casa VI",
+        keywords: ["ASTUCIA", "TRABAJO", "CAUTELA"],
+        essential: "Pide observar intereses, detalles y estrategias. Puede advertir sobre engaño o conveniencia, pero también destacar la inteligencia práctica y la adaptación.",
+        astrologicalKey: "La Casa VI se relaciona con trabajo, servicio, rutinas y método. Revisar cómo se hace cada cosa revela errores y oportunidades.",
+        footprint: "El zorro se mueve bajo la luna mientras calcula su entorno: sobrevivir también requiere leer bien el terreno.",
+        guidingQuestion: "¿Dónde necesito ser más observadora y estratégica?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polygon points="18,16 26,28 38,28 46,16 48,34 32,48 16,34"/><circle cx="27" cy="33" r="1.2"/><circle cx="37" cy="33" r="1.2"/><path d="M30 42h4"/></svg>`
+      },
+      {
+        id: 15,
+        number: "15",
+        roman: "XV",
+        name: "Oso",
+        image: "15.jpg",
+        correspondence: "Tauro",
+        keywords: ["PODER", "PROTECCIÓN", "RECURSOS"],
+        essential: "Representa fuerza, autoridad, respaldo económico o una figura protectora. En sombra puede volverse control, posesividad o exceso de dominio.",
+        astrologicalKey: "Tauro busca seguridad, sustento y estabilidad material. La verdadera fortaleza protege sin inmovilizar y administra sin acaparar.",
+        footprint: "El oso resiste entre viento y recursos naturales: su poder nace de conocer lo que necesita para sostenerse.",
+        guidingQuestion: "¿Cómo uso mi fuerza: para cuidar o para controlar?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="20" cy="19" r="5"/><circle cx="44" cy="19" r="5"/><circle cx="32" cy="33" r="15"/><circle cx="27" cy="30" r="1.2"/><circle cx="37" cy="30" r="1.2"/><ellipse cx="32" cy="38" rx="5" ry="4"/></svg>`
+      },
+      {
+        id: 16,
+        number: "16",
+        roman: "XVI",
+        name: "Estrellas",
+        image: "16.jpg",
+        correspondence: "Acuario",
+        keywords: ["GUÍA", "ESPERANZA", "VISIÓN"],
+        essential: "La dirección se aclara. Es una carta de inspiración, confianza, protección, proyectos de futuro, redes y conexión con algo más amplio.",
+        astrologicalKey: "Acuario mira hacia adelante, crea comunidad e imagina alternativas. La visión se vuelve útil cuando puede compartirse y hacerse camino.",
+        footprint: "El gato blanco levanta la mirada hacia las estrellas: seguir una señal también requiere confiar en la propia percepción.",
+        guidingQuestion: "¿Qué visión quiero convertir en orientación concreta?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M32 12l3 9 9 3-9 3-3 9-3-9-9-3 9-3 3-9z"/><path d="M17 39l1.5 4.5L23 45l-4.5 1.5L17 51l-1.5-4.5L11 45l4.5-1.5L17 39z"/><path d="M47 37l1.5 4.5L53 43l-4.5 1.5L47 49l-1.5-4.5L41 43l4.5-1.5L47 37z"/></svg>`
+      },
+      {
+        id: 17,
+        number: "17",
+        roman: "XVII",
+        name: "Cigüeña",
+        image: "17.jpg",
+        correspondence: "Júpiter",
+        keywords: ["CAMBIO", "MEJORA", "RENOVACIÓN"],
+        essential: "Anuncia una modificación favorable: mudanza, avance, cambio de hábitos, llegada o crecimiento familiar. Algo se mueve para evolucionar.",
+        astrologicalKey: "Júpiter expande, abre posibilidades y favorece el desarrollo. El cambio prospera cuando hay espacio para recibir lo nuevo.",
+        footprint: "Las cigüeñas y el nido hablan de llegada, cuidado y continuidad: toda renovación necesita un lugar donde asentarse.",
+        guidingQuestion: "¿Qué cambio está listo para mejorar mi realidad?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M14 28c8-6 16-4 22 2 5-6 12-7 16-3"/><path d="M36 30l12-3M30 33l-5 15M34 34l4 14"/></svg>`
+      },
+      {
+        id: 18,
+        number: "18",
+        roman: "XVIII",
+        name: "Perro",
+        image: "18.jpg",
+        correspondence: "Casa XI",
+        keywords: ["LEALTAD", "AMISTAD", "APOYO"],
+        essential: "Señala una amistad confiable, ayuda sincera, compañerismo y fidelidad. También pregunta por la calidad de las alianzas que sostienen el camino.",
+        astrologicalKey: "La Casa XI reúne amistades, redes, causas y proyectos compartidos. Los buenos aliados acercan el futuro que se desea construir.",
+        footprint: "El perro entre margaritas y una mariposa transmite presencia afectuosa: acompañar es estar, incluso sin palabras.",
+        guidingQuestion: "¿Quién está a mi lado de manera genuina?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M22 22l-5-7-3 12 6 4"/><path d="M42 22l5-7 3 12-6 4"/><ellipse cx="32" cy="33" rx="12" ry="13"/><circle cx="28" cy="31" r="1.2"/><circle cx="36" cy="31" r="1.2"/><path d="M29 39c2 2 4 2 6 0"/></svg>`
+      },
+      {
+        id: 19,
+        number: "19",
+        roman: "XIX",
+        name: "Torre",
+        image: "19.jpg",
+        correspondence: "Casa X",
+        keywords: ["ESTRUCTURA", "DISTANCIA", "AUTORIDAD"],
+        essential: "Habla de instituciones, jerarquías, límites y autonomía. Puede indicar una posición elevada, una oficina pública o una distancia que protege y aísla.",
+        astrologicalKey: "La Casa X se vincula con vocación, reputación, responsabilidades y autoridad. Construir una posición exige definir qué se quiere representar.",
+        footprint: "La torre solitaria gana perspectiva por su altura, pero también queda separada del mundo que observa.",
+        guidingQuestion: "¿Qué límite o estructura necesito revisar?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M22 14h20v6H22z"/><path d="M25 20l-2 32h18l-2-32"/><path d="M30 52V42h4v10"/><path d="M31 28h2v5h-2z"/></svg>`
+      },
+      {
+        id: 20,
+        number: "20",
+        roman: "XX",
+        name: "Jardín",
+        image: "20.jpg",
+        correspondence: "Acuario",
+        keywords: ["ENCUENTRO", "PÚBLICO", "COMUNIDAD"],
+        essential: "La vida social toma protagonismo. Puede ser una reunión, un evento, una audiencia, las redes, un espacio abierto o algo que se hace visible.",
+        astrologicalKey: "Acuario favorece la comunidad, la circulación de ideas y los vínculos más allá de lo íntimo. Participar abre posibilidades inesperadas.",
+        footprint: "La fuente, las flores y los gatos forman un espacio compartido: el encuentro transforma un lugar en comunidad.",
+        guidingQuestion: "¿En qué espacio colectivo necesito hacerme presente?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M16 44h32"/><path d="M24 44c0-5 16-5 16 0"/><path d="M32 39V22"/><path d="M32 22c-6-4-11 0-9 5M32 22c6-4 11 0 9 5"/></svg>`
+      },
+      {
+        id: 21,
+        number: "21",
+        roman: "XXI",
+        name: "Montaña",
+        image: "21.jpg",
+        correspondence: "Capricornio",
+        keywords: ["OBSTÁCULO", "DEMORA", "RESISTENCIA"],
+        essential: "Hay una barrera, una espera o un asunto difícil de mover. No siempre pide luchar: a veces conviene rodear, negociar o aceptar otro ritmo.",
+        astrologicalKey: "Capricornio aporta disciplina, constancia y sentido de realidad. Ante el obstáculo, invita a avanzar con paciencia, estrategia y esfuerzo sostenido.",
+        footprint: "El monte Fitz Roy, emblema de El Chaltén, convierte el obstáculo en paisaje: impone respeto, paciencia y preparación.",
+        guidingQuestion: "¿Debo escalar, rodear o esperar ante este obstáculo?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polygon points="10,48 28,16 40,36 46,27 56,48"/><path d="M23 25l5 3 4-3"/></svg>`
+      },
+      {
+        id: 22,
+        number: "22",
+        roman: "XXII",
+        name: "Caminos",
+        image: "22.jpg",
+        correspondence: "Casa VII",
+        keywords: ["ELECCIÓN", "ALTERNATIVAS", "DECISIÓN"],
+        essential: "Se abren dos o más posibilidades. La carta exige elegir, comparar consecuencias y aceptar que cada dirección deja otra atrás.",
+        astrologicalKey: "La Casa VII se relaciona con pareja, sociedades, contratos y el encuentro con el otro. Algunas decisiones no se toman en soledad.",
+        footprint: "El cruce entre la Ruta 3, la Ruta 40 y el kilómetro cero sitúa la elección en el corazón viajero de la Patagonia.",
+        guidingQuestion: "¿Qué valor quiero priorizar al elegir mi rumbo?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M32 52V34"/><path d="M32 34L15 16"/><path d="M32 34l17-18"/><path d="M15 24v-8h8M41 16h8v8"/></svg>`
+      },
+      {
+        id: 23,
+        number: "23",
+        roman: "XXIII",
+        name: "Ratones",
+        image: "23.jpg",
+        correspondence: "Casa XII",
+        keywords: ["DESGASTE", "PÉRDIDA", "PREOCUPACIÓN"],
+        essential: "Algo se consume de a poco: tiempo, dinero, energía o confianza. Señala estrés, deterioro, descuido o pérdidas pequeñas que se acumulan.",
+        astrologicalKey: "La Casa XII muestra aquello que opera oculto: miedos, aislamiento, autosabotaje y agotamiento. Ver la fuga permite empezar a repararla.",
+        footprint: "Los ratones entre objetos abandonados revelan cómo lo no atendido se deteriora en silencio.",
+        guidingQuestion: "¿Por dónde se está escapando mi energía?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M18 38c0-8 9-14 19-12l9 6-9 6H18z"/><circle cx="24" cy="24" r="4"/><circle cx="38" cy="31" r="1"/><path d="M18 38c-6 2-8 7-3 10"/></svg>`
+      },
+      {
+        id: 24,
+        number: "24",
+        roman: "XXIV",
+        name: "Corazón",
+        image: "24.jpg",
+        correspondence: "Casa V",
+        keywords: ["AMOR", "PASIÓN", "ALEGRÍA"],
+        essential: "Los sentimientos ocupan el centro. Habla de amor, deseo, afecto, generosidad y de aquello que produce entusiasmo genuino.",
+        astrologicalKey: "La Casa V rige romance, creatividad, juego y expresión personal. Amar también es animarse a mostrar lo que hace vibrar.",
+        footprint: "El corazón anatómico sostenido por una mano amarilla vuelve al amor tangible, vivo y vulnerable.",
+        guidingQuestion: "¿Qué deseo me devuelve alegría y vitalidad?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M32 50S14 38 14 25a10 10 0 0 1 18-6 10 10 0 0 1 18 6c0 13-18 25-18 25z"/></svg>`
+      },
+      {
+        id: 25,
+        number: "25",
+        roman: "XXV",
+        name: "Anillo",
+        image: "25.jpg",
+        correspondence: "Libra",
+        keywords: ["COMPROMISO", "ACUERDO", "CICLO"],
+        essential: "Representa un vínculo, contrato, alianza o promesa. También muestra patrones que vuelven y condiciones que deben sostenerse para que el pacto funcione.",
+        astrologicalKey: "Libra habla de reciprocidad, equilibrio y asociación. Un compromiso sano reconoce las necesidades de ambas partes.",
+        footprint: "El anillo de piedra verde y las cintas rojas unen materia y movimiento: el lazo necesita valor y circulación.",
+        guidingQuestion: "¿Qué acuerdo quiero asumir y en qué condiciones?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="32" cy="36" r="14"/><polygon points="27,16 37,16 34,22 30,22"/></svg>`
+      },
+      {
+        id: 26,
+        number: "26",
+        roman: "XXVI",
+        name: "Libro",
+        image: "26.jpg",
+        correspondence: "Casa III",
+        keywords: ["CONOCIMIENTO", "SECRETO", "ESTUDIO"],
+        essential: "Hay información por conocer o algo que todavía permanece cerrado. Puede señalar estudios, investigación, un secreto, archivos o saber especializado.",
+        astrologicalKey: "La Casa III rige aprendizaje, escritura, preguntas y transmisión de información. Abrir el libro es entrar en una conversación con el mundo.",
+        footprint: "El volumen azul, la pluma y los papeles presentan el conocimiento como un universo que espera ser explorado.",
+        guidingQuestion: "¿Qué necesito investigar antes de sacar conclusiones?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M18 14h26a4 4 0 0 1 4 4v32H22a4 4 0 0 1-4-4V14z"/><path d="M18 44h30M26 22h14"/></svg>`
+      },
+      {
+        id: 27,
+        number: "27",
+        roman: "XXVII",
+        name: "Carta",
+        image: "27.jpg",
+        correspondence: "Aire",
+        keywords: ["MENSAJE", "DOCUMENTO", "AVISO"],
+        essential: "Llega información escrita: correo, trámite, contrato, resultado o conversación formal. El contenido y las cartas vecinas indican su tono.",
+        astrologicalKey: "El elemento Aire pone ideas en circulación y permite nombrar, comparar y comunicar. Lo dicho con precisión evita interpretaciones innecesarias.",
+        footprint: "El sobre, las flores y la taza sugieren un mensaje preparado con intención y una recepción atenta.",
+        guidingQuestion: "¿Qué necesito comunicar de manera clara y concreta?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><rect x="12" y="18" width="40" height="28" rx="3"/><path d="M13 20l19 15 19-15"/></svg>`
+      },
+      {
+        id: 28,
+        number: "28",
+        roman: "XXVIII",
+        name: "Hombre",
+        image: "28.jpg",
+        correspondence: "Marte",
+        keywords: ["FIGURA MASCULINA", "ACCIÓN", "INICIATIVA"],
+        essential: "Puede representar al consultante o a una figura masculina relevante, según la asignación elegida para la lectura. También concentra una actitud activa y directa.",
+        astrologicalKey: "Marte aporta decisión, deseo, coraje y capacidad de actuar. En exceso puede reaccionar antes de escuchar o medir consecuencias.",
+        footprint: "El hombre de boina ante un fondo cósmico enlaza presencia, carácter y territorio con el movimiento de las estrellas.",
+        guidingQuestion: "¿Qué persona o energía activa ocupa el centro?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="32" cy="21" r="8"/><path d="M18 50c0-9 6-15 14-15s14 6 14 15"/><path d="M24 16c4-3 12-3 17 0"/></svg>`
+      },
+      {
+        id: 29,
+        number: "29",
+        roman: "XXIX",
+        name: "Mujer",
+        image: "29.jpg",
+        correspondence: "Venus",
+        keywords: ["FIGURA FEMENINA", "VÍNCULO", "RECEPTIVIDAD"],
+        essential: "Puede representar a la consultante o a una figura femenina relevante, según la asignación de la lectura. También señala una actitud receptiva y relacional.",
+        astrologicalKey: "Venus habla de atracción, valores, placer, belleza y acuerdos. Recibir no es pasividad: es reconocer qué merece acercarse.",
+        footprint: "La mujer pelirroja, la flor y el cielo rojo reúnen identidad, magnetismo y una sensibilidad que conoce su valor.",
+        guidingQuestion: "¿Qué persona o energía receptiva ocupa el centro?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="32" cy="21" r="8"/><path d="M22 22c-3 8-2 15-5 20M42 22c3 8 2 15 5 20"/><path d="M19 50c1-8 6-14 13-14s12 6 13 14"/></svg>`
+      },
+      {
+        id: 30,
+        number: "30",
+        roman: "XXX",
+        name: "Lirios",
+        image: "30.jpg",
+        correspondence: "Saturno",
+        keywords: ["MADUREZ", "PAZ", "INTEGRIDAD"],
+        essential: "Invita a la serenidad, la experiencia y la armonía. Puede señalar familia, sensualidad madura, una persona mayor o asuntos que requieren conducta ética.",
+        astrologicalKey: "Saturno enseña mediante tiempo, límites y responsabilidad. La paz profunda no evita el proceso: nace de haberlo atravesado.",
+        footprint: "Los lirios frente a la estructura dorada combinan delicadeza y permanencia, belleza y sostén.",
+        guidingQuestion: "¿Qué puedo resolver desde la madurez y no desde la urgencia?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M32 14c-6 8-6 18 0 24 6-6 6-16 0-24z"/><path d="M32 30c-9-4-16 0-16 6 6 2 12 0 16-6z"/><path d="M32 30c9-4 16 0 16 6-6 2-12 0-16-6z"/><path d="M32 38v14"/></svg>`
+      },
+      {
+        id: 31,
+        number: "31",
+        roman: "XXXI",
+        name: "Sol",
+        image: "31.jpg",
+        correspondence: "Leo",
+        keywords: ["ÉXITO", "VITALIDAD", "CLARIDAD"],
+        essential: "Es una confirmación luminosa: logro, energía, alegría, verdad y reconocimiento. Potencia las cartas cercanas y muestra lo que puede prosperar.",
+        astrologicalKey: "Leo irradia creatividad, confianza y presencia. Brillar con autenticidad inspira; buscar solo aprobación agota.",
+        footprint: "El rostro solar entre rayos violetas y dorados hace visible la conciencia que ilumina todo el paisaje.",
+        guidingQuestion: "¿Dónde puedo expresarme con mayor confianza?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="32" cy="32" r="10"/><path d="M32 10v6M32 48v6M10 32h6M48 32h6M16.5 16.5l4.2 4.2M43.3 43.3l4.2 4.2M47.5 16.5l-4.2 4.2M20.7 43.3l-4.2 4.2"/></svg>`
+      },
+      {
+        id: 32,
+        number: "32",
+        roman: "XXXII",
+        name: "Luna",
+        image: "32.jpg",
+        correspondence: "Agua",
+        keywords: ["INTUICIÓN", "EMOCIÓN", "CICLOS"],
+        essential: "Habla del mundo sensible, los sueños, la memoria, la percepción y el reconocimiento emocional. También señala ritmos cambiantes y vida interior.",
+        astrologicalKey: "El elemento Agua siente, contiene y conecta. Escuchar la intuición requiere distinguir una señal profunda de una reacción pasajera.",
+        footprint: "El gato blanco descansa sobre la luna creciente: la quietud permite oír lo que el ruido cotidiano tapa.",
+        guidingQuestion: "¿Qué emoción necesita ser escuchada sin juicio?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M40 14a18 18 0 1 0 8 34 15 15 0 0 1-8-34z"/></svg>`
+      },
+      {
+        id: 33,
+        number: "33",
+        roman: "XXXIII",
+        name: "Llave",
+        image: "33.jpg",
+        correspondence: "Sol",
+        keywords: ["SOLUCIÓN", "CERTEZA", "APERTURA"],
+        essential: "La respuesta está disponible. Indica algo importante, una solución, acceso, éxito o la pieza que destraba una situación.",
+        astrologicalKey: "El Sol ilumina y vuelve evidente lo esencial. Cuando aparece la clave correcta, la energía deja de dispersarse.",
+        footprint: "La llave ornamentada, la cinta roja y la libélula reúnen acceso, destino y transformación en un mismo símbolo.",
+        guidingQuestion: "¿Qué comprensión abre ahora una puerta?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="24" cy="24" r="9"/><path d="M31 31l19 19M43 43l5-5M48 48l5-5"/></svg>`
+      },
+      {
+        id: 34,
+        number: "34",
+        roman: "XXXIV",
+        name: "Peces",
+        image: "34.jpg",
+        correspondence: "Casa II",
+        keywords: ["DINERO", "ABUNDANCIA", "FLUJO"],
+        essential: "Se relaciona con finanzas, negocios, recursos, intercambio y autonomía. La abundancia necesita movimiento, pero también conciencia de su dirección.",
+        astrologicalKey: "La Casa II representa ingresos, posesiones, talentos y valores personales. Administrar bien comienza por saber qué tiene verdadero valor.",
+        footprint: "La imagen representa truchas arcoíris (Oncorhynchus mykiss), presentes en toda la provincia de Santa Cruz. Al saltar sobre el agua, recuerdan que el recurso vive cuando circula y encuentra un cauce fértil.",
+        guidingQuestion: "¿Cómo puedo hacer circular mejor mis recursos?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M16 25c8-8 20-8 28 0-8 8-20 8-28 0z"/><path d="M44 25l7-5v10l-7-5z"/><path d="M48 41c-8-8-20-8-28 0 8 8 20 8 28 0z"/><path d="M20 41l-7-5v10l7-5z"/></svg>`
+      },
+      {
+        id: 35,
+        number: "35",
+        roman: "XXXV",
+        name: "Ancla",
+        image: "35.jpg",
+        correspondence: "Tierra",
+        keywords: ["ESTABILIDAD", "TRABAJO", "PERMANENCIA"],
+        essential: "Algo se sostiene, se fija o llega a puerto. Habla de seguridad, constancia, trabajo duradero y también de aquello que cuesta soltar.",
+        astrologicalKey: "El elemento Tierra materializa, ordena y da forma. La estabilidad es fértil cuando sostiene el movimiento, no cuando lo impide.",
+        footprint: "El ancla frente al mar y la costa rocosa mantiene un punto firme mientras todo alrededor continúa cambiando.",
+        guidingQuestion: "¿Qué me sostiene y qué me mantiene detenida?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="32" cy="16" r="4"/><path d="M32 20v30M23 26h18"/><path d="M16 38c0 9 7 14 16 14s16-5 16-14"/></svg>`
+      },
+      {
+        id: 36,
+        number: "36",
+        roman: "XXXVI",
+        name: "Cruz",
+        image: "36.jpg",
+        correspondence: "Piscis",
+        keywords: ["PRUEBA", "CARGA", "SENTIDO"],
+        essential: "Señala una responsabilidad pesada, una experiencia inevitable o una prueba que pide aceptación. También puede hablar de fe, destino y aprendizaje espiritual.",
+        astrologicalKey: "Piscis aporta compasión, entrega y trascendencia. Aceptar no significa resignarse: permite encontrar sentido y elegir cómo atravesar la experiencia.",
+        footprint: "La cruz sobre la montaña, bajo un cielo en espiral, cierra el mazo: la carga se convierte en camino y el final vuelve al origen.",
+        guidingQuestion: "¿Qué carga necesita sentido, ayuda o una forma de entrega?",
+        svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M32 12v40M18 25h28"/><circle cx="32" cy="25" r="7"/></svg>`
+      }
+    ];
+// ... existing code ...
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "index.html";
+        document.body.appendChild(a);
+// ... existing code ...
